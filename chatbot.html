@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Chatbot</title>
+  </head>
+  <body>
+    <div class="js-container"></div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+     <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+
+      <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+      <script type="text/babel">
+        function ChatInput() {
+          return (// <input />, is the shortcut of this <input> </input>
+            <>
+              <input 
+                placeholder="Send a message to Chatbot"
+                size="30" 
+              /> 
+              <button> Send </button>
+            </>
+          );
+        }
+
+        function ChatMessage({message, sender}) {
+          //console.log(props);
+          //const message = props.message;
+          //const sender = props.sender;
+          // const { message, sender} = props; from line 28-30 they are shortcuts, and a shorter one is between the () of ChatMessage.
+/*
+          if (sender === 'robot') {
+            return (
+               <div>
+                <img src="robot.png" width="50" />
+                {message}
+            </div>
+            );
+          } the if statement shortcut is in line 43, since we can't input if inside {}, we used the AND operator. 
+           putting () between the img element helps them to be on multiple lines
+*/
+          return ( /// we are using div here because it is a block element and a block element takes up an entire line by itself
+            <div>
+              {sender === 'robot' && (
+                <img src="robot.png" width="50" />
+               )}
+              {message}
+              {sender === 'user' && <img src="user.png" width="50" />}
+            </div>
+          );
+        }
+
+        //{ChatInput()} is the same as <ChatInput /> and this is the same as <ChatInput> </ChatInput>
+
+        // we want to use a component instead of a variable.
+        function App() {
+          return (
+            <>
+              <ChatInput />
+              <ChatMessage 
+                message="hello chatbot"  
+                sender="user"
+              />
+              <ChatMessage 
+                message="Hello! How can I help you?"
+                sender="robot"
+              />
+              <ChatMessage 
+                message="can you get me todays date?" 
+                sender="user"
+              />
+              <ChatMessage 
+                message="Today is November 20" 
+                sender="robot"
+              />
+            </>
+          );
+        }
+
+        /*const app = ( // this bracket helps the code to be on multiple lines
+        
+        ); // we are just writting html normally. When we have multiple lines of html, the best practice is to add brackets around it() */
+
+        const container = document.querySelector('.js-container');
+        ReactDOM.createRoot(container).render(<App />); 
+      </script>
+  </body>
+</html>
