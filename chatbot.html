@@ -50,32 +50,140 @@
           );
         }
 
-        //{ChatInput()} is the same as <ChatInput /> and this is the same as <ChatInput> </ChatInput>
 
-        // we want to use a component instead of a variable.
-        function App() {
+        // so we want to make our code cleaner, that is why we created a new component, to put all of them in one component.
+        function ChatMessages() {
+// we are using sate to update the html when we input new data
+          const array = React.useState([{
+             message:'hello chatbot' , 
+             sender: 'user',
+             id: 'id1'
+          }, {
+            message:'Hello! How can I help you?' , 
+             sender: 'robot',
+             id: 'id2'
+          }, {
+            message:'can you get me todays date?' , 
+             sender: 'user',
+             id: 'id3'
+          }, {
+            message:'Today is November 20' , 
+             sender: 'robot'
+             ,
+             id: 'id4'
+          }]);
+     
+          
+/*const ChatMessages = [{
+             message:'hello chatbot' , 
+             sender: 'user',
+             id: 'id1'
+          }, {
+            message:'Hello! How can I help you?' , 
+             sender: 'robot',
+             id: 'id2'
+          }, {
+            message:'can you get me todays date?' , 
+             sender: 'user',
+             id: 'id3'
+          }, {
+            message:'Today is November 20' , 
+             sender: 'robot'
+             ,
+             id: 'id4'
+          }]; <= this is no longer needed since we converted it into states
+*/
+
+          function sendMessage() {
+            //console.log('send message');
+            chatMessages.push({
+              message:'test' , 
+             sender: 'user',
+             id: crypto.randomUUID()
+            })
+          }// event handler in line 82, just for example 
+          console.log(chatMessages);
+
           return (
             <>
-              <ChatInput />
-              <ChatMessage 
-                message="hello chatbot"  
-                sender="user"
+
+            <button onClick={sendMessage}> Send Message </button>
+
+            {chatMessages.map((chatMessage) =>{
+                return (
+                  <ChatMessage 
+                  message={chatMessage.message} 
+                  sender={chatMessage.sender}
+                  key={chatMessage.id}
               />
-              <ChatMessage 
-                message="Hello! How can I help you?"
-                sender="robot"
-              />
-              <ChatMessage 
-                message="can you get me todays date?" 
-                sender="user"
-              />
-              <ChatMessage 
-                message="Today is November 20" 
-                sender="robot"
-              />
+              );
+            })}
             </>
           );
         }
+
+        function App() {
+          return (// below is our jsx
+            <>
+             <ChatInput />
+             <ChatMessages />
+            </>// ChatMessage components
+          );
+        }
+
+
+
+        //{ChatInput()} is the same as <ChatInput /> and this is the same as <ChatInput> </ChatInput>
+
+        // we want to use a component instead of a variable.
+       /* function App() {
+          const ChatMessages = [{
+             message:'hello chatbot' , 
+             sender: 'user',
+             id: 'id1'
+          }, {
+            message:'Hello! How can I help you?' , 
+             sender: 'robot',
+             id: 'id2'
+          }, {
+            message:'can you get me todays date?' , 
+             sender: 'user',
+             id: 'id3'
+          }, {
+            message:'Today is November 20' , 
+             sender: 'robot'
+             ,
+             id: 'id4'
+          }]; // chatMessages objects
+
+
+// below here the chatMessages objects are stored after .map  in a parameter called chatMessage to be converted into components, so that we don't manually write them.
+// so .map takes the values of each array and then converts it into a ChatMessage component
+         /* const chatMessageComponents = chatMessages.map((chatMessage) =>{
+         return ( so we were returning a ChatMessage component
+            <ChatMessage 
+            message={chatMessage.message} // SO this get the message out of the object and save it in the props. the props is before the = sign. // we are using {} because it will save the result into the props. Using "" saves a string
+            sender={chatMessage.sender}
+            />
+            );
+          }); 
+          so we have taken this and directly stored in our jsx. this shortcut is mostly used in React documentation. so that we don't have to store it in a variable 
+
+          return (// below is our jsx
+            <>
+             <ChatInput />
+                {chatMessages.map((chatMessage) =>{
+                return (
+                  <ChatMessage 
+                  message={chatMessage.message} 
+                  sender={chatMessage.sender}
+                  key={chatMessage.id}
+              />
+              );
+            })}
+            </>// ChatMessage components
+          );
+        } */
 
         /*const app = ( // this bracket helps the code to be on multiple lines
         
