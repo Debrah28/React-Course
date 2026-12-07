@@ -9,16 +9,64 @@
     <script src="https://unpkg.com/supersimpledev/react.js"></script>
      <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
 
+     <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
+
+
       <script src="https://unpkg.com/supersimpledev/babel.js"></script>
       <script type="text/babel">
-        function ChatInput() {
+        function ChatInput({chatMessages, setChatMessages}) {
+          const [inputText, setInputText] = React.useState('');
+
+          function saveInputText(event) {
+            setInputText(event.target.value);// anytime we change the text here, we svae it up there in inputText , and to do that we shall use the updater function(setInputText) , everytime we change the text, it is going to run the function and saves the text inside input text
+          }
+
+          function sendMessage() {
+            //console.log(inputText);
+            const newChatMessages = [
+              ...chatMessages,
+              {
+                message:inputText, 
+                sender: 'user',
+                id: crypto.randomUUID()
+              }
+            ];
+
+            setChatMessages(newChatMessages);
+            /*setChatMessages([ // so set setChatMessages is not in the chatInput component but in a chatMessages component. To solve that we shall learn 'lifting the State Up'
+              ...chatMessages, //copy of the chatMessages array. We copy the current data
+              // so we updated setchatmessages by making a copy of chatmessages and adding a new message at the end
+              {
+                message:inputText, 
+                sender: 'user',
+                id: crypto.randomUUID()
+              }// so here we are regenerating the html. so using the spread operator, we made a copy of the chatMessages array and we added a value at the end of this new array. So the updated function will replace chatMessages with this new array
+            ]);  So this is commented out because, in React state doesn't update immediately, that is why; we stored the state in the vaariable. since it doesn't update immediately the robot response comes first than the user response */
+
+            const response = Chatbot.getResponse(inputText);
+            //console.log(response); // Chatbot is from the external library
+            setChatMessages([ // so set setChatMessages is not in the chatInput component but in a chatMessages component. To solve that we shall learn 'lifting the State Up'
+              ...newChatMessages, // ...chatMessagescopy of the chatMessages array. We copy the current data
+              {
+                message: response, 
+                sender: 'robot',
+                id: crypto.randomUUID()
+              }// so here we are regenerating the html. so using the spread operator, we made a copy of the chatMessages array and we added a value at the end of this new array. So the updated function will replace chatMessages with this new array
+            ]);
+
+            setInputText('');
+          }
           return (// <input />, is the shortcut of this <input> </input>
             <>
               <input 
                 placeholder="Send a message to Chatbot"
-                size="30" 
-              /> 
-              <button> Send </button>
+                size="30"
+                onChange={saveInputText} // we use {} because we want to save a function inside the prop rather than just a string
+                value={inputText}
+                /> 
+              <button
+              onClick={sendMessage}
+              > Send </button>
             </>
           );
         }
@@ -52,9 +100,9 @@
 
 
         // so we want to make our code cleaner, that is why we created a new component, to put all of them in one component.
-        function ChatMessages() {
+        function ChatMessages({chatMessages}) {
 // we are using sate to update the html when we input new data
-          const array = React.useState([{
+           /*const [chatMessages, setChatMessages] = React.useState([{
              message:'hello chatbot' , 
              sender: 'user',
              id: 'id1'
@@ -72,6 +120,10 @@
              ,
              id: 'id4'
           }]);
+          //const [chatMessages, setChatMessages] = array;
+          //const chatMessages = array[0]; // the current data
+          //const setChatMessages = array[1];// this is the updater function 
+         so we have cut it and moved it into the App component */
      
           
 /*const ChatMessages = [{
@@ -94,20 +146,31 @@
           }]; <= this is no longer needed since we converted it into states
 */
 
-          function sendMessage() {
+         /* function sendMessage() {
             //console.log('send message');
             chatMessages.push({
               message:'test' , 
              sender: 'user',
              id: crypto.randomUUID()
-            })
+            })// make a unique id
           }// event handler in line 82, just for example 
-          console.log(chatMessages);
+          console.log(chatMessages);*/
 
-          return (
+          /*function sendMessage() {
+            setChatMessages([
+              ...chatMessages, //copy of the chatMessages array. We copy the current data
+              {
+                message:'test' , 
+                sender: 'user',
+                id: crypto.randomUUID()
+              }// so here we are regenerating the html. so using the spread operator, we made a copy of the chatMessages array and we added a value at the end of this new array. So the updated function will replace chatMessages with this new array
+            ]
+            ); } this was for practice*/
+          
+
+          return ( 
+           /* <button onClick={sendMessage}> Send Message </button>. this aswell it was after <>, was for practice */
             <>
-
-            <button onClick={sendMessage}> Send Message </button>
 
             {chatMessages.map((chatMessage) =>{
                 return (
@@ -123,10 +186,39 @@
         }
 
         function App() {
+          const [chatMessages, setChatMessages] = React.useState([{
+             message:'hello chatbot' , 
+             sender: 'user',
+             id: 'id1'
+          }, {
+            message:'Hello! How can I help you?' , 
+             sender: 'robot',
+             id: 'id2'
+          }, {
+            message:'can you get me todays date?' , 
+             sender: 'user',
+             id: 'id3'
+          }, {
+            message:'Today is November 20' , 
+             sender: 'robot'
+             ,
+             id: 'id4'
+          }]);
+          //const [chatMessages, setChatMessages] = array;
+          //const chatMessages = array[0]; // the current data
+          //const setChatMessages = array[1];// this is the updater function 
+     
+
           return (// below is our jsx
             <>
-             <ChatInput />
-             <ChatMessages />
+             <ChatInput 
+             chatMessages= {chatMessages}
+             setChatMessages={setChatMessages}
+             />
+             <ChatMessages 
+              chatMessages= {chatMessages}
+             setChatMessages={setChatMessages}
+             />
             </>// ChatMessage components
           );
         }

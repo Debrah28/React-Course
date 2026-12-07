@@ -2,6 +2,80 @@
 <html>
   <head>
     <title>Chatbot</title>
+    <style>
+      body{
+        font-family: Arial;
+        margin-top: 0px;
+        margin-bottom: 0px;
+      }
+
+      .send-button {
+       background-color: rgb(25, 135, 84);
+       color: white;
+       padding: 12px 20px;
+       margin-left: 10px;
+       border: none;
+       border-radius: 10px;
+       font-size: 15px;
+       cursor: pointer;
+      }
+
+      .chat-input{
+        padding: 12px 15px;
+        border-radius: 10px;
+        border-width: 1px;
+        font-size: 15px;
+
+        flex-grow: 1;
+      }
+
+      .chat-input-container{
+        display: flex;
+        margin-bottom: 60px;
+      }
+
+      .app-container{
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .chat-message-user{
+        display: flex;
+        justify-content: end;
+        align-items: start;
+      }
+
+     .chat-message-text{
+      background-color: rgb(238, 238, 238);
+      padding:15px 20px;
+      border-radius: 10px;
+      margin-right: 10px;
+      margin-left: 10px;
+      margin-bottom: 20px;
+      max-width: 300px;
+     }
+
+      .chat-message-robot{
+        display: flex;
+        align-items: start; 
+      }
+
+      .chat-message-profile{
+        width: 45px;
+      }
+
+      .chat-messages-container{
+        flex-grow: 1;
+        margin-top: 20px;
+        overflow: scroll;
+        scrollbar-width: none;
+      }
+    </style>
   </head>
   <body>
     <div class="js-container"></div>
@@ -9,35 +83,104 @@
     <script src="https://unpkg.com/supersimpledev/react.js"></script>
      <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
 
+     <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
+
       <script src="https://unpkg.com/supersimpledev/babel.js"></script>
       <script type="text/babel">
-        function ChatInput() {
+        function ChatInput({chatMessages, setChatMessages}) {
+          const [inputText, setInputText] = React.useState('');
+          function saveInputText(event) {
+            setInputText(event.target.value);// anytime we change the text here, we svae it up there in inputText , and to do that we shall use the updater function(setInputText) , everytime we change the text, it is going to run the function and saves the text inside input text
+          }
+
+          function sendMessage() {
+            //console.log(inputText);
+            const newChatMessages = [
+              ...chatMessages, //copy of the chatMessages array. We copy the current data
+              {
+                message:inputText , 
+                sender: 'user',
+                id: crypto.randomUUID()
+              }// so here we are regenerating the html. so using the spread operator, we made a copy of the chatMessages array and we added a value at the end of this new array. So the updated function will replace chatMessages with this new array
+            ];
+
+            setChatMessages(newChatMessages);
+
+             const response = Chatbot.getResponse(inputText);
+            // console.log(response); // Chatbot is from the external library
+            setChatMessages([ // so set setChatMessages is not in the chatInput component but in a chatMessages component. To solve that we shall learn 'lifting the State Up'
+            // ...chatMessages, //copy of the chatMessages array. We copy the current data  
+            ...newChatMessages, 
+              {
+                message: response, 
+                sender: 'robot',
+                id: crypto.randomUUID()
+              }// so here we are regenerating the html. so using the spread operator, we made a copy of the chatMessages array and we added a value at the end of this new array. So the updated function will replace chatMessages with this new array
+            ]);
+
+            setInputText('');
+          }
+          
           return (// <input />, is the shortcut of this <input> </input>
-            <>
+            <div className="chat-input-container">
               <input 
                 placeholder="Send a message to Chatbot"
                 size="30" 
+                onChange={saveInputText} // we use {} because we want to save a function inside the prop rather than just a string
+                value={inputText}
+                className="chat-input"
               /> 
-              <button> Send </button>
-            </>
+              <button
+              onClick={sendMessage}
+              className="send-button"
+              > Send </button>
+            </div>
           );
         }
 
         function ChatMessage({message, sender}) {
           
           return ( 
-            <div>
+            <div className={sender === 'user' ? 'chat-message-user' : 'chat-message-robot'} >
               {sender === 'robot' && (
-                <img src="robot.png" width="50" />
+                <img src="robot.png" className="chat-message-profile" />
                )}
-              {message}
-              {sender === 'user' && <img src="user.png" width="50" />}
+               <div className="chat-message-text">
+              {message} 
+              </div> 
+              {sender === 'user' && <img src="user.png" className="chat-message-profile"  />}
             </div>
           );
         }
 
-        function ChatMessages() {
-          React.useState([{
+        function ChatMessages({chatMessages}) {
+          const chatMessagesRef = React.useRef(null);
+
+          React.useEffect(() => {
+             const containerElem = chatMessagesRef.current;
+             if(containerElem) {
+              containerElem.scrollTop = containerElem.scrollHeight;
+             }
+          }, [chatMessages]);
+         
+
+          return (
+            <div className="chat-messages-container"
+            ref={chatMessagesRef}>
+            {chatMessages.map((chatMessage) =>{
+                return (
+                  <ChatMessage 
+                  message={chatMessage.message} 
+                  sender={chatMessage.sender}
+                  key={chatMessage.id}
+              />
+              );
+            })}
+            </div>
+          );
+        }
+        function App() {
+          const [chatMessages, setChatMessages] = React.useState([{
              message:'hello chatbot' , 
              sender: 'user',
              id: 'id1'
@@ -55,38 +198,23 @@
              ,
              id: 'id4'
           }]);
+          //const [chatMessages, setChatMessages] = array;
+          //const chatMessages = array[0]; // the current data
+          //const setChatMessages = array[1];// this is the updater function 
+     
 
-          function sendMessage() {
-            //console.log('send message');
-            chatMessages.push({
-              message:'test' , 
-             sender: 'user',
-             id: crypto.randomUUID()
-            })
-          }// event handler in line 82, just for example 
-          console.log(chatMessages);
-
-          return (
-            <>
-            {chatMessages.map((chatMessage) =>{
-                return (
-                  <ChatMessage 
-                  message={chatMessage.message} 
-                  sender={chatMessage.sender}
-                  key={chatMessage.id}
-              />
-              );
-            })}
-            </>
-          );
-        }
-        function App() {
-          return (// below is our jsx
-            <>
-             <ChatInput />
-             <ChatMessages />
+          return (// below is our jsx, the html
+            <div className="app-container">
+             <ChatMessages 
+              chatMessages= {chatMessages}
+             setChatMessages={setChatMessages}
+             />
+             <ChatInput 
+             chatMessages= {chatMessages}
+             setChatMessages={setChatMessages}
+             />
         
-            </>// ChatMessage components
+            </div>// ChatMessage components
           );
         }
 
